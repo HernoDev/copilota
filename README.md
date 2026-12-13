@@ -2,6 +2,7 @@
 
 Local code assistant with RAG, multi-language support, and vector search.
 
+<<<<<<< HEAD
 ## Features
 
 - ✅ **Multi-language parsing**: Python, JavaScript, PHP, Go, Rust (extensible)
@@ -12,11 +13,14 @@ Local code assistant with RAG, multi-language support, and vector search.
 - ✅ **Automatic config loading**: No need for `-c` flag
 - ✅ **Extensible architecture**: Add new languages or LLM providers
 
+=======
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 ## Architecture
 
 ```
 src/copilota/
 ├── cli.py              # CLI (Click)
+<<<<<<< HEAD
 ├── config.py           # YAML configuration loader
 ├── core/
 │   ├── embedder.py     # Embedding generator (sentence-transformers or mock)
@@ -26,16 +30,35 @@ src/copilota/
 ├── llm/
 │   ├── base.py         # LLM interface (abstract)
 │   ├── factory.py      # Factory: creates correct LLM based on config
+=======
+├── config.py           # YAML configuration loading
+├── core/
+│   ├── embedder.py     # Embedding generator (sentence-transformers or mock)
+│   ├── indexer.py      # Orchestrates: git repo → parser → chunks → vector DB
+│   ├── rag.py          # RAG pipeline: retriever + LLM → response
+│   └── retriever.py    # Vector search with filters
+├── llm/
+│   ├── base.py         # LLM interface (abstract)
+│   ├── factory.py      # Factory: creates the correct LLM based on config
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 │   ├── ollama.py       # Stub LLM (test mode, no server)
 │   └── ollama_real.py  # Real Ollama (HTTP to local API)
 ├── parser/
 │   ├── base.py         # BaseParser interface
 │   ├── registry.py     # ParserRegistry (dynamic registration)
+<<<<<<< HEAD
 │   ├── python.py       # Parser Python
 │   ├── javascript.py   # Parser JS/TS
 │   ├── php.py          # Parser PHP
 │   ├── go.py           # Parser Go
 │   └── rust.py         # Parser Rust
+=======
+│   ├── python.py       # Python parser
+│   ├── javascript.py   # JavaScript/TypeScript parser
+│   ├── php.py          # PHP parser
+│   ├── go.py           # Go parser
+│   └── rust.py         # Rust parser
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 └── storage/
     ├── models.py       # ASTNode, CodeChunk, NodeType
     └── vector_db.py    # ChromaDB wrapper
@@ -56,7 +79,11 @@ pip install -e .
 pip install -e ".[dev]"  # for development
 ```
 
+<<<<<<< HEAD
 ### Directly from GitHub (no clone)
+=======
+### Directly from GitHub (without cloning)
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```bash
 pip install git+https://github.com/HernoDev/copilota.git
@@ -68,6 +95,7 @@ With development dependencies:
 pip install "git+https://github.com/HernoDev/copilota.git[dev]"
 ```
 
+<<<<<<< HEAD
 ### Standalone install (taskrunner / RAG)
 
 `install.sh` creates a dedicated venv in `~/.local/copilota`, installs the
@@ -83,6 +111,11 @@ COPILOTA_HOME=/other/prefix ./install.sh
 ## Move to Another Machine (VM)
 
 To copy the project without venv or cache files:
+=======
+## Migrating to another machine (VM)
+
+To copy the project without the venv or cache files:
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```bash
 tar czf copilota.tar.gz copilota/ \
@@ -100,12 +133,17 @@ pip install -e .
 
 ## Usage
 
+<<<<<<< HEAD
 ### Index a Repository
+=======
+### Indexing a repository
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```bash
 copilota index /path/to/repo
 ```
 
+<<<<<<< HEAD
 ### Search for Relevant Code
 
 ```bash
@@ -120,11 +158,28 @@ copilota ask "How does the login system work?"
 ```
 
 ### View Information
+=======
+### Searching for relevant code
+
+```bash
+copilota search "how auth works" --mock-embeddings
+copilota search "database connection" -l python -k 10 --mock-embeddings
+```
+
+### Asking questions with RAG
+
+```bash
+copilota ask "How does the login system work?" --mock-embeddings
+```
+
+### Viewing information
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```bash
 copilota info
 ```
 
+<<<<<<< HEAD
 ## Ollama Integration
 
 ### Setup
@@ -174,6 +229,13 @@ This means you can set up a global configuration once and use Copilota anywhere 
 ## Configuration
 
 The YAML configuration file controls LLM behavior:
+=======
+> `--mock-embeddings` uses hash vectors instead of sentence-transformers. Useful for testing without downloading models.
+
+## Configuration
+
+The `config/default.yaml` file controls LLM behavior:
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```yaml
 llm:
@@ -189,6 +251,7 @@ llm:
   timeout: 120
 ```
 
+<<<<<<< HEAD
 ### Test Mode (Default)
 
 With `enabled: false` (or no config file), Copilota uses a stub that simulates responses. No server needed. Ideal for development and CI.
@@ -206,6 +269,37 @@ No `-c` flag needed! The system will automatically find your configuration.
 ## How to Add a New Language
 
 1. Create `src/copilota/parser/mi_lenguaje.py`:
+=======
+### Test mode (default)
+
+With `enabled: false` (or without config file), Copilota uses a stub that simulates responses. No server is needed. Ideal for development and CI.
+
+### Real mode (Ollama)
+
+1. Install Ollama: `curl -fsSL https://ollama.ai/install.sh | sh`
+2. Download model: `ollama pull qwen2.5-coder`
+3. Create `my_config.yaml`:
+
+```yaml
+llm:
+  enabled: true
+  provider: ollama
+  model: qwen2.5-coder
+```
+
+4. Use with CLI:
+
+```bash
+copilota ask "How does auth work?" -c my_config.yaml
+copilota info -c my_config.yaml
+```
+
+All commands accept `-c / --config` to point to a custom YAML file.
+
+## How to add a new language
+
+1. Create `src/copilota/parser/mylang.py`:
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```python
 from pathlib import Path
@@ -282,21 +376,29 @@ pip install tree-sitter-mylang
 
 ```python
 def _import_parsers():
-    from copilota.parser import python, javascript, php, go, rust, mi_lenguaje
+    from copilota.parser import python, javascript, php, go, rust, mylang
 ```
 
+<<<<<<< HEAD
 ## How to Add a New LLM Provider
 
 The system is extensible for any provider with an HTTP API.
 
 1. Create `src/copilota/llm/mi_proveedor.py`:
+=======
+## How to add a new LLM provider
+
+The system is extensible for any HTTP API provider.
+
+1. Create `src/copilota/llm/myprovider.py`:
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
 
 ```python
 from copilota.config import LLMConfig
 from copilota.llm.base import BaseLLM
 
 
-class MiProveedorLLM(BaseLLM):
+class MyProviderLLM(BaseLLM):
     def __init__(self, config: LLMConfig):
         self.config = config
 
@@ -323,9 +425,15 @@ def create_llm(config: AppConfig) -> BaseLLM:
         return OllamaStub()
     if config.llm.provider == "ollama":
         return OllamaLLM(config.llm)
+<<<<<<< HEAD
     if config.llm.provider == "mi_proveedor":
         from copilota.llm.mi_proveedor import MiProveedorLLM
         return MiProveedorLLM(config.llm)
+=======
+    if config.llm.provider == "myprovider":
+        from copilota.llm.myprovider import MyProviderLLM
+        return MyProviderLLM(config.llm)
+>>>>>>> db90d40305eaa472718595b90050d29e589c6267
     raise ValueError(f"Unsupported LLM provider: {config.llm.provider}")
 ```
 
@@ -334,9 +442,9 @@ def create_llm(config: AppConfig) -> BaseLLM:
 ```yaml
 llm:
   enabled: true
-  provider: mi_proveedor
-  model: mi-modelo
-  base_url: https://api.mi-proveedor.com
+  provider: myprovider
+  model: my-model
+  base_url: https://api.myprovider.com
   port: 443
 ```
 
